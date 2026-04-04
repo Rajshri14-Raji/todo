@@ -4,13 +4,13 @@ import { NextResponse } from "next/server";
 // DELETE
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const id = Number(params.id);
+  const { id } = await context.params;
 
+  try {
     await prisma.todo.delete({
-      where: { id },
+      where: { id: Number(id) },
     });
 
     return NextResponse.json({ message: "Deleted" });
@@ -22,14 +22,14 @@ export async function DELETE(
 // UPDATE
 export async function PUT(
   req: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const id = Number(params.id);
-    const { title } = await req.json();
+  const { id } = await context.params;
+  const { title } = await req.json();
 
+  try {
     const updated = await prisma.todo.update({
-      where: { id },
+      where: { id: Number(id) },
       data: { title },
     });
 
