@@ -42,7 +42,7 @@ export default function Home() {
   return (
     <div className="h-screen flex items-center justify-center bg-gray-100">
       <div className="bg-white p-6 rounded-xl shadow-lg w-full max-w-md text-center">
-        <h1 className="text-2xl font-bold mb-4 text-black">Todo App</h1>
+        <h1 className="text-2xl font-bold mb-4 text-black">Todo-List</h1>
 
         <div className="flex text-black gap-2 mb-4">
           <input
