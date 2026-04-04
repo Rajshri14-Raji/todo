@@ -7,6 +7,7 @@ export async function GET() {
     const todos = await prisma.todo.findMany();
     return NextResponse.json(todos);
   } catch (error) {
+     console.error(error); 
     return NextResponse.json({ error: "Failed to fetch todos" }, { status: 500 });
   }
 }
