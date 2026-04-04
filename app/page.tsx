@@ -1,6 +1,6 @@
 "use client";
 
-import { useState , useEffect } from "react";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const [todos, setTodos] = useState<any[]>([]);
@@ -8,7 +8,8 @@ export default function Home() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editText, setEditText] = useState("");
 
-   const fetchTodos = async () => {
+  // ✅ FETCH FROM DB
+  const fetchTodos = async () => {
     const res = await fetch("/api/todos");
     const data = await res.json();
     setTodos(data);
@@ -18,36 +19,54 @@ export default function Home() {
     fetchTodos();
   }, []);
 
-
-  const addTodo = () => {
+  // ✅ ADD TO DB
+  const addTodo = async () => {
     if (!title.trim()) return;
 
-    const newTodo = {
-      id: Date.now(),
-      title,
-    };
+    await fetch("/api/todos", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title }),
+    });
 
-    setTodos([...todos, newTodo]);
     setTitle("");
+    fetchTodos();
   };
 
-  const deleteTodo = (id: number) => {
-    setTodos(todos.filter((todo) => todo.id !== id));
+  // ✅ DELETE FROM DB
+  const deleteTodo = async (id: number) => {
+    await fetch(`/api/todos/${id}`, {
+      method: "DELETE",
+    });
+    fetchTodos();
   };
 
-  const updateTodo = (id: number) => {
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id ? { ...todo, title: editText } : todo
-      )
-    );
+  // ✅ UPDATE IN DB
+  const updateTodo = async (id: number) => {
+    await fetch(`/api/todos/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title: editText }),
+    });
 
     setEditingId(null);
     setEditText("");
+    fetchTodos();
   };
 
-  const deleteAllTodos = () => {
-    setTodos([]);
+  // ✅ DELETE ALL (loop delete)
+  const deleteAllTodos = async () => {
+    await Promise.all(
+      todos.map((todo) =>
+        fetch(`/api/todos/${todo.id}`, { method: "DELETE" })
+      )
+    );
+
+    fetchTodos();
   };
 
   return (
