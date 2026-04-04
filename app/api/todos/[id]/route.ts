@@ -15,6 +15,7 @@ export async function DELETE(
 
     return NextResponse.json({ message: "Deleted" });
   } catch (error) {
+    console.error("DELETE ERROR:", error);
     return NextResponse.json({ error: "Delete failed" }, { status: 500 });
   }
 }
@@ -25,16 +26,17 @@ export async function PUT(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const { title } = await req.json();
+  const body = await req.json();
 
   try {
     const updated = await prisma.todo.update({
       where: { id: Number(id) },
-      data: { title },
+      data: body,
     });
 
     return NextResponse.json(updated);
   } catch (error) {
+    console.error("PUT ERROR:", error);
     return NextResponse.json({ error: "Update failed" }, { status: 500 });
   }
 }
